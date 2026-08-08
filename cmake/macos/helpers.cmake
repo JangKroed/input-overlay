@@ -51,6 +51,16 @@ function(set_target_properties_plugin target)
     target_link_libraries(${target} PRIVATE plugin-support)
   endif()
 
+  if(TARGET SDL3-shared)
+    set_property(TARGET ${target} APPEND PROPERTY XCODE_EMBED_FRAMEWORKS SDL3-shared)
+    set_property(TARGET ${target} PROPERTY XCODE_EMBED_FRAMEWORKS_CODE_SIGN_ON_COPY YES)
+    set_property(
+      TARGET ${target}
+      PROPERTY XCODE_ATTRIBUTE_LD_RUNPATH_SEARCH_PATHS
+               "@executable_path/../Frameworks @loader_path/../Frameworks"
+    )
+  endif()
+
   target_install_resources(${target})
 
   get_target_property(target_sources ${target} SOURCES)
