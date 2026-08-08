@@ -78,6 +78,24 @@ find_package(obs-frontend-api REQUIRED)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::obs-frontend-api)
 
 find_package(Qt6 COMPONENTS Widgets Core)
+
+if(APPLE AND TARGET OpenGL::GL AND TARGET WrapOpenGL::WrapOpenGL)
+  get_target_property(_input_overlay_opengl_location OpenGL::GL IMPORTED_LOCATION)
+  if(_input_overlay_opengl_location MATCHES "^(.*)/OpenGL\\.framework(/.*)?$")
+    set(_input_overlay_frameworks_dir "${CMAKE_MATCH_1}")
+    if(NOT EXISTS "${_input_overlay_frameworks_dir}/AGL.framework")
+      get_target_property(
+        _input_overlay_wrap_opengl_libraries WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES
+      )
+      list(FILTER _input_overlay_wrap_opengl_libraries EXCLUDE REGEX "(^|[/ ])AGL(\\.framework)?$")
+      set_property(
+        TARGET WrapOpenGL::WrapOpenGL
+        PROPERTY INTERFACE_LINK_LIBRARIES "${_input_overlay_wrap_opengl_libraries}"
+      )
+    endif()
+  endif()
+endif()
+
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Qt6::Core Qt6::Widgets)
 target_compile_options(
   ${CMAKE_PROJECT_NAME}
